@@ -13,7 +13,7 @@ const PrivateLayout = () => {
   return (
     <div>
       <Header />
-      <main className="p-6">
+      <main className="px-12 py-5">
         <Outlet />
       </main>
     </div>

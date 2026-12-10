@@ -1,25 +1,13 @@
-import { Visibility, VisibilityOff } from "@mui/icons-material";
-import {
-  Alert,
-  Button,
-  CircularProgress,
-  FormControl,
-  IconButton,
-  Input,
-  InputAdornment,
-  InputLabel,
-  Snackbar,
-  TextField,
-} from "@mui/material";
-import { useEffect, useState } from "react";
+import { Alert, CircularProgress, Snackbar } from "@mui/material";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useUsers } from "../../hooks/useUsers";
 import { useSnackbarAlert } from "../../hooks/useSnackbarAlert";
 
-const Login = () => {
-  const [showPassword, setShowPassword] = useState<boolean>(false);
+import Intro from "../../components/Intro";
 
+const Login = () => {
   const { checkLogin, email, setEmail, password, setPassword, loading } =
     useUsers();
 
@@ -36,65 +24,64 @@ const Login = () => {
     }
   }, [navigate]);
 
-  const handleClickShowPassword = () => setShowPassword((show) => !show);
-  const handleMouseDownPassword = (
-    event: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    event.preventDefault();
-  };
-
   return (
-    <div className="h-screen flex items-center justify-center">
-      <form
-        onSubmit={checkLogin}
-        className="flex flex-col items-center bg-white rounded-2xl py-10 px-4"
-      >
-        <h1 className="text-4xl">Login</h1>
-        <TextField
-          label="Email: "
-          variant="standard"
-          sx={{ width: 300 }}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <FormControl sx={{ width: 300 }} variant="standard">
-          <InputLabel htmlFor="standard-adornment-password">Senha:</InputLabel>
-          <Input
-            id="standard-adornment-password"
-            type={showPassword ? "text" : "password"}
-            endAdornment={
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label={showPassword ? "Esconder senha" : "Mostrar senha"}
-                  onClick={handleClickShowPassword}
-                  onMouseDown={handleMouseDownPassword}
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            }
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </FormControl>
+    <Intro
+      textoApresentacao="Pessoas organizadas. Acessos seguros."
+      subtituloApresentacao="Gerencie sua equipe com clareza, velocidade e a segurança que sua operação precisa."
+      detalheCard="BEM-VINDO"
+      tituloCard="Acesse sua conta"
+      subtituloCard="Entre com seus dados para continuar."
+    >
+      <form onSubmit={checkLogin}>
+        <div className="inputsForm flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="font-bold text-sm">
+              Email
+            </label>
+            <input
+              type="text"
+              placeholder="voce@empresa.com"
+              id="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="border rounded-xl px-4 py-3 border-borderform w-full lg:min-w-96"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="senha" className="font-bold text-sm">
+              Senha
+            </label>
+            <input
+              type="password"
+              placeholder="Digite sua senha"
+              id="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="border rounded-xl px-4 py-3 border-borderform w-full lg:min-w-96"
+            />
+          </div>
+        </div>
 
-        {loading && <CircularProgress className="mt-6" />}
-        {/* {error && <p className="text-red-400 mt-4">{error}</p>} */}
+        <div className="text-center">
+          {loading && <CircularProgress className="mt-6" />}
+        </div>
 
-        <Button
-          variant="contained"
-          sx={{ m: 3 }}
+        <button
+          className="cursor-pointer bg-bgprimary text-white w-full lg:min-w-96 h-11 rounded-xl mt-5 mb-2"
           type="submit"
-          disabled={loading}
         >
           {loading ? "Entrando" : "Entrar"}
-        </Button>
-
-        <p>Não tem uma conta? </p>
-        <Link to="/register" className="text-blue-500">
-          Cadastrar
-        </Link>
+        </button>
       </form>
+
+      <div className="flex justify-center text-sm mb-4">
+        <p className="text-textsecondary">Ainda não tem uma conta?</p>
+        <Link to="/register">
+          <span className="text-bgprimary font-bold ml-1">Cadastre-se</span>
+        </Link>
+      </div>
 
       <Snackbar
         open={openAlert.open}
@@ -111,7 +98,7 @@ const Login = () => {
           {openAlert.message}
         </Alert>
       </Snackbar>
-    </div>
+    </Intro>
   );
 };
 

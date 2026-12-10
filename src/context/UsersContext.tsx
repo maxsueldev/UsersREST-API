@@ -9,6 +9,7 @@ interface UsersContextType {
   updateUser: (user: User) => Promise<User>;
   deleteUser: (id: string) => void;
   handleUpdate: () => void;
+  handleCreateUser: () => Promise<void>;
   handleEditUser: (id: string) => void;
   getUserFromLocalStorage: () => void;
   handleDeleteUser: (id: string) => void;
@@ -109,19 +110,27 @@ export const UsersProvider: React.FC<UsersProviderProps> = ({ children }) => {
     }
   };
 
-  const registerUser = async (formData: FormData) => {
+  const createUserRequest = async (formData: FormData): Promise<boolean> => {
     const name = formData.get("name");
     const email = formData.get("email");
     const password = formData.get("password");
 
-    if (name === "" || email === "" || password === "") {
-      setError("Preencha todos os campos para cadastrar");
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password.trim()
+    ) {
+      const message = "Preencha todos os campos para cadastrar";
+      setError(message);
       setOpenAlert({
         open: true,
-        message: "Preencha todos os campos para cadastrar",
+        message,
         severity: "error",
       });
-      return;
+      return false;
     }
 
     try {
@@ -136,41 +145,47 @@ export const UsersProvider: React.FC<UsersProviderProps> = ({ children }) => {
       if (!response.ok) {
         const data = await response.json().catch(() => null);
 
-        const mensagem =
+        const message =
           data?.message || data?.error || "Houve um erro nos dados";
 
-        setError(mensagem);
+        setError(message);
 
         setOpenAlert({
           open: true,
-          message: mensagem,
+          message,
           severity: "error",
         });
 
-        return;
+        return false;
       }
 
-      // const data = await response.json();
-
-      setEmail("");
-      setPassword("");
-      setName("");
-
-      setOpenAlert({
-        open: true,
-        message: "Usuário cadastrado com sucesso!",
-        severity: "success",
-      });
-      // navigate("/login");
+      return true;
     } catch (error) {
+      console.error("Erro ao cadastrar usuário:", error);
       setError("Erro no servidor");
       setOpenAlert({
         open: true,
         message: "Erro no servidor",
         severity: "error",
       });
-      return;
+      return false;
     }
+  };
+
+  const registerUser = async (formData: FormData) => {
+    if (!(await createUserRequest(formData))) return;
+
+    setEmail("");
+    setPassword("");
+    setName("");
+
+    setOpenAlert({
+      open: true,
+      message: "Usuário cadastrado com sucesso!",
+      severity: "success",
+    });
+
+    navigate("/login");
   };
 
   const updateUser = async (user: User) => {
@@ -225,6 +240,31 @@ export const UsersProvider: React.FC<UsersProviderProps> = ({ children }) => {
     localStorage.setItem("user", JSON.stringify(updatedUser));
     setUser(updatedUser);
     setEditMode(false);
+  };
+
+  const handleCreateUser = async () => {
+    const name = prompt("Nome:");
+    if (name === null) return;
+
+    const email = prompt("Email:");
+    if (email === null) return;
+
+    const password = prompt("Senha:");
+    if (password === null) return;
+
+    const formData = new FormData();
+    formData.set("name", name);
+    formData.set("email", email);
+    formData.set("password", password);
+
+    if (!(await createUserRequest(formData))) return;
+
+    setOpenAlert({
+      open: true,
+      message: "Usuário criado com sucesso!",
+      severity: "success",
+    });
+    void getUsers();
   };
 
   const handleEditUser = async (id: string) => {
@@ -353,6 +393,7 @@ export const UsersProvider: React.FC<UsersProviderProps> = ({ children }) => {
         updateUser,
         deleteUser,
         handleUpdate,
+        handleCreateUser,
         handleEditUser,
         getUserFromLocalStorage,
         handleDeleteUser,

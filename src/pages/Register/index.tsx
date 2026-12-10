@@ -1,15 +1,8 @@
-import {
-  Alert,
-  Button,
-  FormControl,
-  Input,
-  InputLabel,
-  Snackbar,
-  TextField,
-} from "@mui/material";
-import { Link } from "react-router-dom";
+import { Alert, Snackbar } from "@mui/material";
 import { useUsers } from "../../hooks/useUsers";
 import { useSnackbarAlert } from "../../hooks/useSnackbarAlert";
+import Intro from "../../components/Intro";
+import { Link } from "react-router-dom";
 
 const Register = () => {
   const {
@@ -25,49 +18,75 @@ const Register = () => {
   const { openAlert, handleCloseAlert } = useSnackbarAlert();
 
   return (
-    <div className="h-screen flex justify-center items-center">
-      <form
-        action={registerUser}
-        className="flex flex-col items-center bg-white rounded-2xl py-10 px-4"
-      >
-        <h1 className="text-4xl">Cadastro</h1>
-        <TextField
-          label="Nome"
-          variant="standard"
-          sx={{ width: 300 }}
-          name="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <TextField
-          label="Email"
-          variant="standard"
-          sx={{ width: 300 }}
-          name="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <FormControl sx={{ width: 300 }} variant="standard">
-          <InputLabel htmlFor="standard-adornment-password">Senha:</InputLabel>
-          <Input
-            id="standard-adornment-password"
-            type={"password"}
-            name="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </FormControl>
+    <Intro
+      textoApresentacao="Comece uma gestão mais humana."
+      subtituloApresentacao="Crie sua conta e centralize usuários, perfis e permissões em um só lugar."
+      detalheCard="NOVO CADASTRO"
+      tituloCard="Crie sua conta"
+      subtituloCard="Preencha seus dados para começar."
+    >
+      <form action={registerUser}>
+        <div className="inputsForm flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="name" className="font-bold text-sm">
+              Nome
+            </label>
+            <input
+              type="text"
+              placeholder="Seu nome"
+              id="name"
+              name="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="border rounded-xl px-4 py-3 border-borderform w-full lg:min-w-96"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="font-bold text-sm">
+              Email
+            </label>
+            <input
+              type="text"
+              placeholder="voce@empresa.com"
+              id="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="border rounded-xl px-4 py-3 border-borderform w-full lg:min-w-96"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="senha" className="font-bold text-sm">
+              Senha
+            </label>
+            <input
+              type="password"
+              placeholder="Digite sua senha"
+              id="password"
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="border rounded-xl px-4 py-3 border-borderform w-full lg:min-w-96"
+            />
+          </div>
+        </div>
 
-        {/* {error && <p className="text-red-400 mt-4">{error}</p>} */}
-
-        <Button variant="contained" sx={{ m: 3 }} type="submit" color="success">
+        <button
+          className="cursor-pointer bg-bgprimary text-white w-full lg:min-w-96 h-11 rounded-xl mt-5 mb-2"
+          type="submit"
+        >
           Cadastrar
-        </Button>
-        <p>Já tem cadastro? </p>
-        <Link to="/login" className="text-blue-500">
-          Login
-        </Link>
+        </button>
       </form>
+
+      <div className="flex justify-center text-sm mb-4">
+        <p className="text-textsecondary">Já possui uma conta?</p>
+        <Link to="/login">
+          <span className="text-bgprimary font-bold ml-1">
+            Voltar para o login
+          </span>
+        </Link>
+      </div>
 
       <Snackbar
         open={openAlert.open}
@@ -84,7 +103,7 @@ const Register = () => {
           {openAlert.message}
         </Alert>
       </Snackbar>
-    </div>
+    </Intro>
   );
 };
 

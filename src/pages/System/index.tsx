@@ -1,76 +1,39 @@
-import { Alert, Card, CardContent, Snackbar } from "@mui/material";
 import { useUsers } from "../../hooks/useUsers";
 import { useEffect } from "react";
-import { DataGrid } from "@mui/x-data-grid";
-import type { GridColDef } from "@mui/x-data-grid";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import UsersTable from "../../components/UsersTable";
+import { Alert, Snackbar } from "@mui/material";
 import { useSnackbarAlert } from "../../hooks/useSnackbarAlert";
 
 const System = () => {
-  const { getUsers, users, handleDeleteUser, handleEditUser } = useUsers();
+  const { getUsers, handleCreateUser } = useUsers();
   const { openAlert, handleCloseAlert } = useSnackbarAlert();
 
   useEffect(() => {
     getUsers();
   }, []);
 
-  const columns: GridColDef[] = [
-    { field: "id", headerName: "ID", width: 70 },
-    { field: "name", headerName: "Nome", width: 130 },
-    { field: "email", headerName: "Email", width: 130 },
-    {
-      field: "actions",
-      headerName: "Ações",
-      width: 150,
-      sortable: false,
-      renderCell: (params) => (
-        <div className="flex gap-2 mt-3">
-          <EditIcon
-            className="cursor-pointer"
-            color="primary"
-            onClick={() => handleEditUser(params.row.id)}
-          />
-          <DeleteIcon
-            className="cursor-pointer"
-            color="error"
-            onClick={() => handleDeleteUser(params.row.id)}
-          />
-        </div>
-      ),
-    },
-  ];
-
-  const rows = users.map((user) => ({
-    id: user._id, // DataGrid exige "id"
-    name: user.name,
-    email: user.email,
-  }));
-
-  const paginationModel = { page: 0, pageSize: 5 };
-
   return (
-    <div className="flex gap-4 flex-wrap">
-      <Card className="max-w-[300px] mt-10 px-10 flex justify-center items-center">
-        <CardContent>
-          <h2 className="text-4xl font-bold text-center">
-            {users.length} Usuários
-          </h2>
-        </CardContent>
-      </Card>
-
-      <Card className="max-w-[700px] mt-6 px-10">
-        <CardContent>
-          <DataGrid
-            rows={rows}
-            columns={columns}
-            initialState={{ pagination: { paginationModel } }}
-            pageSizeOptions={[5, 10]}
-            checkboxSelection
-            sx={{ border: 0 }}
-          />
-        </CardContent>
-      </Card>
+    <div className="pt-4 lg:pt-8 lg:px-30">
+      <div className="lg:flex lg:justify-between lg:items-center">
+        <div>
+          <h2 className="font-bold text-3xl lg:text-4xl">Usuários</h2>
+          <p className="mt-1 text-textsecondary">
+            Gerencie as pessoas que têm acesso à plataforma.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="self-start inline-flex items-center gap-1 rounded-full bg-bgprimary px-4 py-1.5 lg:px-8 lg:py-3 text-sm leading-none font-semibold text-white cursor-pointer mt-2 lg:mt-0"
+          onClick={() => handleCreateUser()}
+        >
+          <AddIcon sx={{ fontSize: 18 }} />
+          <span className="text-base">Novo usuário</span>
+        </button>
+      </div>
+      <div className="my-8">
+        <UsersTable />
+      </div>
 
       <Snackbar
         open={openAlert.open}
